@@ -22,7 +22,7 @@ Solidity provides three function visibility types relevant to the distinction be
 
 ---
 
-## 🔹 `external` Function Calls（外部呼叫）
+## 🔹 `external` Function Calls
 
 ### 📌 Definition
 
@@ -65,14 +65,6 @@ An **execution context** is the complete environment in which a function or cont
 | msg.sender | Changes |
 | ABI | Required |
 | Gas | Higher |
-
-### ⚙️ Data Passing with `calldata`
-
-- Read-only
-- Not copied into memory
-- More gas-efficient
-
-👉 `calldata` is ideal for large arrays or structs that do not need modification.
 
 ### Example
 
