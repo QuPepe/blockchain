@@ -231,7 +231,7 @@ msg.sender = address(this)
 
 ## Cross-Contract Calls and `msg.sender`
 
-Consider the call chain:
+Consider the following external call chain involving `public` functions:
 
 ```text
 EOA → A → B → C
