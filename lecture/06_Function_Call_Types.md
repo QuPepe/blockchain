@@ -2,69 +2,85 @@
 
 ## 📘 Introduction
 
-In Solidity, the way a function is called — **external, internal, or public** — affects:
+Function visibility determines how a function can be called, whereas the call type determines how the function is executed.
+
+The distinction between **internal calls** and **external calls** affects:
 
 - how data is passed
 - how gas is consumed
-- how accessible the function is
+- how the execution context is managed
 
-Understanding these distinctions is essential for writing **efficient and secure smart contracts**.
+Understanding these distinctions is essential for writing efficient and secure smart contracts.
 
 ---
 
 ## 🧠 Overview
 
-Solidity provides three function visibility types relevant to the distinction between internal and external calls:
+Solidity provides four function visibility specifiers:
 
-- `external` (external calls only)
-- `internal` (internal calls only)
-- `public` (both internal and external calls)
+| Visibility | Internal call | External call |
+|---|---|---|
+| `external` | No | Yes |
+| `internal` | Yes | No |
+| `public` | Yes | Yes |
+| `private` | Yes (defining contract only) | No |
+
+An `internal` function is accessible within its defining contract and derived contracts. A `private` function is accessible only within its defining contract.
+
+This lecture focuses on `external`, `internal`, and `public` functions.
 
 ---
 
-## 🔹 `external` Function Calls
+## 🔹 Calling `external` functions
 
 ### 📌 Definition
 
-An **external call** occurs when a function is invoked via:
+An `external` function must be invoked through an external call. Externally accessible functions can be invoked by:
 
-- an externally owned account (EOA)
+- an externally owned account (EOA) through a transaction
 - another contract
-- a frontend (dApp)
-- RPC tools (e.g., `cast call`)
-- or via `this.functionName()`
+- the same contract using `this.functionName()`
+
+Frontends (dApps) and RPC tools can also interact with externally accessible functions, either by submitting transactions or by simulating calls using `eth_call` (e.g., `cast call`).
 
 ```solidity
 function A() public {
     this.B(); // external call
 }
+
+function B() external {
+    // function logic
+}
 ```
 
-### ⚙️ How It Works
+### ⚙️ How it works
 
-- Executed via EVM **CALL opcode**
-- Creates a **new execution context**
-- Requires **ABI encoding/decoding**
+- Contract-to-contract calls typically use the EVM `CALL` or `STATICCALL` opcode.
+- A new execution context is created for a contract-to-contract call.
+- Function selectors and arguments are ABI-encoded into calldata.
 
-An **execution context** is the complete environment in which a function or contract call is executed. It includes:
+An **execution context** includes:
+
 - `msg.sender`
 - `msg.value`
 - calldata
 - memory
 - stack
-- gas
-- the currently executing contract (`address(this)`)
+- available gas
+- the executing contract's address (`address(this)`)
 
-**ABI encoding** converts function calls and their arguments into a standardized binary format that can be decoded by the receiving smart contract.
+**ABI encoding** converts function arguments into a standardized binary representation. For ordinary external function calls, a four-byte function selector precedes the encoded arguments.
 
-### 🔑 Key Properties
+An EOA's transaction enters the target contract's execution context directly; it is not initiated by an EVM `CALL` opcode.
+
+### 🔑 Key properties
 
 | Property | Description |
-|----------|------------|
+|---|---|
 | Context | New execution context |
-| msg.sender | Changes |
-| ABI | Required |
-| Gas | Higher |
+| `msg.sender` | Set to the immediate caller for ordinary calls |
+| ABI | Used for function arguments and return values |
+| Gas | Generally higher than equivalent internal calls |
 
 ### Example
 
@@ -80,39 +96,40 @@ contract ExternalExample {
 
 ---
 
-## 🔹 `internal` Function Calls
+## 🔹 Calling `internal` functions
 
 ### 📌 Definition
 
-An **internal call** occurs when a function is invoked directly:
-
-- from within the same contract
-- or from within a derived contract (through inheritance)
+An internal function can be invoked directly within its defining contract or a derived contract through inheritance.
 
 ```solidity
 function A() public {
-    B(); // Internal call
+    B(); // internal call
+}
+
+function B() internal {
+    // function logic
 }
 ```
 
-Internal calls are executed within the same EVM execution context, without requiring ABI encoding or creating a new message call.
+An internal call runs within the existing EVM execution context. It does not create a new message call or require external-call ABI encoding.
 
-An EOA (Externally Owned Account) cannot directly perform internal function calls. It can only invoke externally accessible contract functions through transactions.
+An EOA cannot directly invoke an internal function, but it can invoke an externally accessible function that subsequently calls an internal function.
 
-### ⚙️ How It Works
+### ⚙️ How it works
 
-- Compiled into EVM **JUMP**
-- Same execution context
-- No ABI encoding
+- Typically compiled into EVM jumps or inlined by the compiler.
+- Reuses the existing execution context.
+- Does not require ABI encoding for the call itself.
 
-### 🔑 Key Properties
+### 🔑 Key properties
 
 | Property | Description |
-|----------|------------|
-| Context | Same |
-| msg.sender | Unchanged |
-| ABI | Not used |
-| Gas | Lower |
+|---|---|
+| Context | Same execution context |
+| `msg.sender` | Unchanged |
+| ABI | No external-call encoding required |
+| Gas | Generally lower than equivalent external calls |
 
 ### Example
 
@@ -132,43 +149,36 @@ contract InternalExample {
 }
 ```
 
+Here, `_sum(data)` receives a storage reference without copying the array into memory.
+
 ---
 
-## 🔹 `public` Function Calls
+## 🔹 Calling `public` functions
 
 ### 📌 Definition
 
-A **public function** can be called:
+A `public` function supports both internal and external calls. Its execution depends on how it is invoked.
 
-- internally (like an internal call)
-- or externally (like an external call)
+### 🔑 Key insight
 
-👉 It behaves differently depending on how it is invoked.
+| Call type | Behavior |
+|---|---|
+| Internal (`f(x)`) | Typically jumps or inlining |
+| External (`this.f(x)`) | `CALL` or `STATICCALL`, with ABI encoding |
 
+### ⚙️ Behavior breakdown
 
-### 🔑 Key Insight
-
-> A `public` function has **dual behavior**
-
-| Call Type | Behavior |
-|----------|--------|
-| Internal (`f(x)`) | JUMP (cheap) |
-| External (`this.f(x)`) | CALL (ABI-encoded) |
-
-
-### ⚙️ Behavior Breakdown
-
-#### ✅ Internal Call
+#### Internal call
 
 ```solidity
 double(y);
 ```
 
 - Same execution context
-- No ABI encoding
-- Lower gas cost
+- No external-call ABI encoding
+- Generally lower gas overhead
 
-#### ✅ External Call
+#### External call
 
 ```solidity
 this.double(y);
@@ -176,7 +186,7 @@ this.double(y);
 
 - New execution context
 - ABI encoding required
-- Higher gas cost
+- Generally higher gas overhead
 
 ### Example
 
@@ -194,15 +204,20 @@ contract PublicExample {
 }
 ```
 
+Since `double()` is `pure`, the external call in this example normally uses `STATICCALL` on modern EVM targets.
+
 ---
 
-## 🔥 Key Difference: `msg.sender`
+## 🔥 Key difference: `msg.sender`
+
+Assume that an EOA invokes function `A()` of the following contract:
 
 ```solidity
 contract Test {
-    function A() public {
-        B();          // internal call
-        this.B();     // external call
+    function A() public view returns (address, address) {
+        address internalSender = B();      // internal call
+        address externalSender = this.B(); // external call
+        return (internalSender, externalSender);
     }
 
     function B() public view returns (address) {
@@ -211,25 +226,25 @@ contract Test {
 }
 ```
 
-### Internal call
+### Internal call (`B()`)
 
 ```text
-msg.sender = EOA
+msg.sender = EOA address
 ```
 
-### External call
+The original execution context is preserved.
+
+### External call (`this.B()`)
 
 ```text
 msg.sender = address(this)
 ```
 
-👉 Because a new execution context is created, the contract becomes the caller.
-
-👉 Because a new message call (CALL opcode) is created, the caller becomes address(this).
+Because `this.B()` creates a new message call, the contract itself becomes the caller of `B()`.
 
 ---
 
-## Cross-Contract Calls and `msg.sender`
+## Cross-contract calls and `msg.sender`
 
 Consider the following external call chain involving `public` functions:
 
@@ -237,56 +252,53 @@ Consider the following external call chain involving `public` functions:
 EOA → A → B → C
 ```
 
+Here, A, B, and C are three separate contracts. Assume ordinary calls, not `delegatecall`.
+
 When execution reaches contract **C**:
 
 ```text
-msg.sender = B
+msg.sender = address(B)
 ```
 
-👉 Not A
-👉 Not the original EOA
+Neither A nor the original EOA is the immediate caller of C.
 
-### ⚙️ What’s Happening Under the Hood
+### ⚙️ What happens under the hood
 
-Each step creates a new **message call (CALL opcode)**:
+Each step enters a new execution context:
 
-1. EOA calls A: In contract A → `msg.sender = EOA`
-2. A calls B: In contract B → `msg.sender = A`
-3. B calls C: In contract C → `msg.sender = B`
+1. EOA invokes A through a transaction: in A, `msg.sender` is the EOA address.
+2. A calls B: in B, `msg.sender` is the address of A.
+3. B calls C: in C, `msg.sender` is the address of B.
 
-At each step, the caller changes.
+### 🔑 Key insight
 
-### 🔑 Key Insight
-
-> `msg.sender` is always the **immediate caller**, not the original transaction sender.
+For ordinary external calls, `msg.sender` identifies the immediate caller, which need not be the original transaction sender. Internal calls preserve `msg.sender`.
 
 ---
 
-## ✅ Use Cases
+## ✅ Use cases
 
-### 🔹 Use `external`
+| Visibility | Typical use |
+|---|---|
+| `external` | Entry points intended for EOAs, dApps, or other contracts |
+| `internal` | Reusable logic within the contract and its derived contracts |
+| `public` | Functions that must be both internally reusable and externally accessible |
+| `private` | Helpers intended only for the defining contract |
 
-- For:
-  - dApps
-  - other contracts
-  - EOAs
-
-### 🔹 Use `internal`
-
-- For:
-  - internal logic
-  - helper functions
-  - encapsulation
-
-### 🔹 Use `public`
-
-- When a function must be:
-  - internally reusable
-  - externally accessible
+Note that `private` visibility does not make on-chain data confidential.
 
 ---
 
-## ⛽ Gas Cost Summary
+## ⛽ Gas cost summary
 
-### Function Call Execution
-internal call (`X()`) < external call (`this.X()` or cross-contract calls)
+For equivalent function logic, an internal call (`f()`) generally has less call overhead than an external call (`this.f()` or a cross-contract call).
+
+External calls typically incur additional gas costs because of message-call overhead and ABI encoding/decoding. Actual gas consumption depends on the function implementation, data locations, compiler optimizations, and execution conditions.
+
+---
+
+## References
+
+- [Solidity documentation: Visibility and getters](https://docs.soliditylang.org/en/latest/contracts.html#visibility-and-getters)
+- [Solidity documentation: Function calls](https://docs.soliditylang.org/en/latest/control-structures.html#function-calls)
+- [Solidity documentation: Contract ABI specification](https://docs.soliditylang.org/en/latest/abi-spec.html)
