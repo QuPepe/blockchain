@@ -90,12 +90,6 @@ function setName(string calldata newName) external {
 
 ---
 
-## Execution Flow (Simplified)
-
-`calldata` → (copy if needed) → `memory` → (write if needed) → `storage`
-
----
-
 ## 🧾 Comparison Table
 
 | Feature        | `calldata`                          | `memory`                          | `storage`              |
