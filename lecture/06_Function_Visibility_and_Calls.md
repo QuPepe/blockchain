@@ -272,7 +272,7 @@ Consider the following external call chain involving `public` functions:
 EOA → A → B → C
 ```
 
-Here, A, B, and C are three separate contracts. Assume ordinary calls, not `delegatecall`.
+Here, A, B, and C are three separate contracts.
 
 When execution reaches contract **C**:
 
