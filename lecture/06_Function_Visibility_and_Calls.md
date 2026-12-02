@@ -56,7 +56,8 @@ function B() external {
 
 ### ⚙️ How it works
 
-- Contract-to-contract calls typically use the EVM `CALL` or `STATICCALL` opcode.
+- Contract-to-contract calls are external calls that can invoke
+functions declared as `public` or `external`. They typically use the EVM opcodes `CALL` or `STATICCALL` (which enforces read-only execution).
 - A new execution context is created for a contract-to-contract call.
 - Function selectors and arguments are ABI-encoded into calldata.
 
