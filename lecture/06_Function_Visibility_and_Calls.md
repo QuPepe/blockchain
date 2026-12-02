@@ -93,20 +93,6 @@ sequenceDiagram
     B-->>A: Return data
 ```
 
-### `CALL` vs. `STATICCALL`
-
-| Opcode | State modification | ETH transfer | Typical high-level external call |
-|---|---|---|---|
-| `CALL` | Allowed outside a static context | Allowed | `nonpayable`, `payable` |
-| `STATICCALL` | Prohibited | Not allowed | `view`, `pure` |
-
-Both opcodes create a new execution context. `STATICCALL` enforces read-only execution at the EVM level, including in subsequent subcalls. An attempt to modify storage or emit an event in a static context causes the offending call to fail.
-
-The EVM does not distinguish `view` from `pure` through separate opcodes. The additional restriction on state reads in `pure` functions is enforced by the Solidity compiler.
-
-These opcode mappings apply to ordinary high-level external calls between contracts on modern EVM targets, not internal calls or library calls.
-
-
 ### 🔑 Key properties
 
 | Property | Description |
