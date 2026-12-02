@@ -1,4 +1,4 @@
-# Function Call Types in Solidity
+# Function visibility and calls
 
 ## 📘 Introduction
 
