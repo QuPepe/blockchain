@@ -55,7 +55,7 @@ An **execution context** is the complete environment in which a function or cont
 - gas
 - the currently executing contract (`address(this)`)
 
-**ABI encoding** converts function calls and parameters into a standardized binary format that the EVM can understand.
+**ABI encoding** converts function calls and their arguments into a standardized binary format that can be decoded by the receiving smart contract.
 
 ### 🔑 Key Properties
 
@@ -88,7 +88,7 @@ contract ExternalExample {
 
 ---
 
-## 🔹 `internal` Function Calls（內部呼叫）
+## 🔹 `internal` Function Calls
 
 ### 📌 Definition
 
@@ -149,7 +149,7 @@ contract InternalExample {
 
 ---
 
-## 🔹 `public` Function Calls（公開函式）
+## 🔹 `public` Function Calls
 
 ### 📌 Definition
 
