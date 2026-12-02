@@ -1,4 +1,4 @@
-# Function visibility and calls
+# Function Visibility and Calls
 
 ## 📘 Introduction
 
