@@ -14,11 +14,11 @@ Understanding these distinctions is essential for writing **efficient and secure
 
 ## 🧠 Overview
 
-Solidity provides three main function visibility types:
+Solidity provides three function visibility types relevant to the distinction between internal and external calls:
 
-- `external`（外部呼叫）
-- `internal`（內部呼叫）
-- `public`（公開函式，兼具兩者特性）
+- `external` (external calls only)
+- `internal` (internal calls only)
+- `public` (both internal and external calls)
 
 ---
 
