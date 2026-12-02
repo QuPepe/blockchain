@@ -84,20 +84,20 @@ contract ExternalExample {
 
 ### 📌 Definition
 
-An **internal call** occurs when a function is invoked:
+An **internal call** occurs when a function is invoked directly:
 
-- within the same contract
-- or from inherited contracts
+- from within the same contract
+- from within a derived contract (through inheritance)
 
 ```solidity
 function A() public {
-    B(); // internal call
+    B(); // Internal call
 }
 ```
 
-Internal calls are executed internally by the contract without creating an external transaction.
+Internal calls are executed within the same EVM execution context, without requiring ABI encoding or creating a new message call.
 
-An EOA (Externally Owned Account) cannot directly perform internal calls because EOAs do not contain executable smart contract code.
+An EOA (Externally Owned Account) cannot directly perform internal function calls. It can only invoke externally accessible contract functions through transactions.
 
 ### ⚙️ How It Works
 
@@ -113,13 +113,6 @@ An EOA (Externally Owned Account) cannot directly perform internal calls because
 | msg.sender | Unchanged |
 | ABI | Not used |
 | Gas | Lower |
-
-### ⚙️ Data Passing
-
-| Type | Behavior |
-|------|--------|
-| memory | Passed as a copy (shallow copy for memory-to-memory, deep copy for storage-to-memory) |
-| storage | Passed by reference to persistent contract storage |
 
 ### Example
 
