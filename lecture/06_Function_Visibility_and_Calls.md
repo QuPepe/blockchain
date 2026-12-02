@@ -1,4 +1,4 @@
-# Function Visibility and Calls
+# Function visibility and calls
 
 ## 📘 Introduction
 
@@ -55,7 +55,7 @@ function B() external {
 
 ### ⚙️ How it works
 
-- Contract-to-contract calls typically use the EVM `CALL` or `STATICCALL` (i.e., read-only CALL) opcode.
+- Contract-to-contract calls typically use the EVM `CALL` or `STATICCALL` opcode.
 - A new execution context is created for a contract-to-contract call.
 - Function selectors and arguments are ABI-encoded into calldata.
 
@@ -71,7 +71,39 @@ An **execution context** includes:
 
 **ABI encoding** converts function arguments into a standardized binary representation. For ordinary external function calls, a four-byte function selector precedes the encoded arguments.
 
-An EOA's transaction enters the target contract's execution context directly; it is not initiated by an EVM `CALL` opcode.
+### EOA-to-contract vs. contract-to-contract calls
+
+When an EOA sends a transaction to a contract, the EVM starts executing the target contract's bytecode directly, establishing the initial execution context.
+
+When a contract calls another contract, the EVM typically executes a `CALL` or `STATICCALL` opcode to create a new execution context.
+
+Therefore, an EOA-to-contract transaction does not require a `CALL` opcode.
+
+```mermaid
+sequenceDiagram
+    participant EOA
+    participant A as Contract A
+    participant B as Contract B
+    EOA->>A: Transaction (no CALL opcode)
+    Note over A: msg.sender = EOA
+    A->>B: CALL or STATICCALL
+    Note over B: msg.sender = address(A)
+    B-->>A: Return data
+```
+
+### `CALL` vs. `STATICCALL`
+
+| Opcode | State modification | ETH transfer | Typical high-level external call |
+|---|---|---|---|
+| `CALL` | Allowed outside a static context | Allowed | `nonpayable`, `payable` |
+| `STATICCALL` | Prohibited | Not allowed | `view`, `pure` |
+
+Both opcodes create a new execution context. `STATICCALL` enforces read-only execution at the EVM level, including in subsequent subcalls. An attempt to modify storage or emit an event in a static context causes the offending call to fail.
+
+The EVM does not distinguish `view` from `pure` through separate opcodes. The additional restriction on state reads in `pure` functions is enforced by the Solidity compiler.
+
+These opcode mappings apply to ordinary high-level external calls between contracts on modern EVM targets, not internal calls or library calls.
+
 
 ### 🔑 Key properties
 
