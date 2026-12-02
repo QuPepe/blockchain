@@ -2,7 +2,7 @@
 
 ## 📘 Introduction
 
-Function visibility determines how a function can be called, whereas the call type determines how the function is executed.
+Function visibility determines how a function can be called, whereas the call type determines how the function is actually executed by the EVM.
 
 The distinction between **internal calls** and **external calls** affects:
 
