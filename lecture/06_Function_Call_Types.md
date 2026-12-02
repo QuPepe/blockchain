@@ -87,7 +87,7 @@ contract ExternalExample {
 An **internal call** occurs when a function is invoked directly:
 
 - from within the same contract
-- from within a derived contract (through inheritance)
+- or from within a derived contract (through inheritance)
 
 ```solidity
 function A() public {
@@ -141,7 +141,7 @@ contract InternalExample {
 A **public function** can be called:
 
 - internally (like an internal call)
-- externally (like an external call)
+- or externally (like an external call)
 
 👉 It behaves differently depending on how it is invoked.
 
@@ -193,14 +193,6 @@ contract PublicExample {
     }
 }
 ```
-
-### ⚙️ Data Passing
-
-| Location | Supported |
-|----------|----------|
-| memory | ✅ yes |
-| calldata | ✅ yes |
-| storage | ❌ not allowed for public/external function parameters |
 
 ---
 
@@ -296,24 +288,5 @@ At each step, the caller changes.
 
 ## ⛽ Gas Cost Summary
 
-### Data Locations
-`calldata` < `memory` << `storage`
-
 ### Function Call Execution
 internal call (`X()`) < external call (`this.X()` or cross-contract calls)
-
----
-
-## 中文解釋
-
-### External Calls
-
-指透過「`cast call`、前端 dApp、或其他合約」等外部介面呼叫函式。這類呼叫必須經過 **ABI 編碼與解碼**，因為它是透過以太坊的 **RPC 介面** 或 **跨合約訊息傳遞** 進行的。**External call** 會建立新的呼叫上下文（context），因此 `msg.sender` 會變成這次呼叫的發出者（例如外部帳戶 EOA 或另一個合約）。
-
-### Internal Calls
-
-指「由本合約自身或繼承的合約」在程式內部直接呼叫函式。這種呼叫不經過 **ABI** 處理，而是以 **EVM 的跳轉指令（JUMP）** 在同一個執行上下文中執行，速度較快，也不會改變 `msg.sender`。Internal 呼叫 **只能在合約內部或繼承的合約之間發生，外部帳戶（EOA）無法直接進行 internal call**。
-
-### Summary
-> **External calls**：建立新上下文，`msg.sender` 變成呼叫者。
-> **Internal calls**：同上下文執行，`msg.sender` 保持不變。
