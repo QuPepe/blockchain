@@ -45,11 +45,12 @@ Frontends (dApps) and RPC tools can also interact with externally accessible fun
 
 ```solidity
 function A() public {
-    this.B(); // external call
+    // B();    // Compilation error
+    this.B();  // Valid external call
 }
 
 function B() external {
-    // function logic
+    // Function logic
 }
 ```
 
